@@ -1,6 +1,19 @@
 # Pow.fyi
 
-> Pow.fyi is a free, open-source Progressive Web App providing ski resort snow forecasts for North America. It has no backend: the browser app fetches weather data directly from public APIs, and every page also ships static HTML that is readable without JavaScript. It serves as an alternative to OpenSnow and Snow-Forecast.
+> Pow.fyi is a free, open-source Progressive Web App providing ski resort snow forecasts for North America. It is a client-side React SPA with no backend — all weather data is fetched directly from public APIs in the browser. It serves as an alternative to OpenSnow and Snow-Forecast.
+
+## Fetch without JavaScript
+
+1. Search the [resort directory (JSON)](https://pow.fyi/resorts.json) by name, region or slug. Follow `url` for HTML or `json` for a single resort. The [sitemap](https://pow.fyi/sitemap.xml) lists all resort pages.
+2. Read the resort record, for example [Vail (JSON)](https://pow.fyi/resort/vail-co.json). Elevations and vertical drop are in meters. `website` and `camsUrl` are official links when available.
+3. For live weather, GET the URL in `openMeteo.mid`, `openMeteo.base` or `openMeteo.top`. These are direct Open-Meteo requests, not cached forecasts in the catalog. No key required for non-commercial use.
+4. Match `daily.time` dates to values at the same array index. The response covers 14 past days and 7 forecast days including today, in the returned local timezone. Check `daily_units`: snowfall is in cm, rain in mm, temperatures in °C and wind in km/h. Null means unavailable, not zero.
+
+Attribute these model estimates to Open-Meteo (CC BY 4.0). Include the elevation and local dates. They are not measured snowfall or Pow.fyi's blended totals. For the blend, open the resort HTML page with JavaScript enabled and wait for the forecast to load.
+
+Pow.fyi does not report live road closures, chain requirements or lift operations. Check the relevant transportation authority and resort operator for current status.
+
+## How the interactive forecast differs
 
 Pow.fyi uses a multi-step snowfall accuracy pipeline rather than showing raw API numbers:
 
@@ -9,18 +22,7 @@ Pow.fyi uses a multi-step snowfall accuracy pipeline rather than showing raw API
 3. **Freezing level rain/snow split** — Re-splits precipitation using station elevation vs. freezing level height.
 4. **NWS cross-reference (US only)** — Blends NWS Weather.gov forecaster-adjusted snowfall amounts (30% NWS / 70% model).
 
-## How to get data without a browser
-
-No JavaScript, account, or API key is needed.
-
-- [resorts.json](https://pow.fyi/resorts.json): every resort with its page URL, coordinates, elevations, and 7-day snowfall total. Use it to find a resort or compare snowfall.
-- `https://pow.fyi/resort/{slug}` (for example [Vail](https://pow.fyi/resort/vail-co)): daily forecast for the next 7 days, with snowfall, temperatures, precipitation, and wind gusts.
-
-These numbers are for mid-mountain, use the accuracy pipeline above without the NWS step, and refresh about every 6 hours. Each page says when its forecast was fetched.
-
-[sitemap.xml](https://pow.fyi/sitemap.xml) lists every page.
-
-## Features
+Key features:
 
 - 100+ curated North American ski resorts (US and Canada) with metadata (elevation, vertical drop, lifts, acres, coordinates)
 - 7-day forecast with snow, rain, high/low temperatures, feels-like, UV index, and freezing altitude
@@ -33,14 +35,14 @@ These numbers are for mid-mountain, use the accuracy pipeline above without the 
 
 Routes:
 
-- `/` — Home page: resort search and favorites; the static HTML lists every resort by region
+- `/` — Home page: resort directory without JavaScript, search and favorites with JavaScript
 - `/resort/{slug}` — Resort detail page with forecast, charts, conditions, and snow timeline (e.g. `/resort/vail-co`, `/resort/whistler-blackcomb-bc`)
 
 Tech stack: React 19, TypeScript, Vite 6 (Bun), Apache ECharts 6, react-router-dom v7, vite-plugin-pwa + Workbox, vanilla CSS (dark theme, responsive), hosted on Azure Static Web Apps.
 
 ## Pages
 
-- [Home page](https://pow.fyi/): Resort search and favorites with mini forecast previews; the static HTML lists every resort by region
+- [Home page](https://pow.fyi/): Browse resorts or use the interactive search and favorites
 - [Resort detail page — example: Vail](https://pow.fyi/resort/vail-co): 7-day forecast, snow timeline, conditions summary at all elevations, hourly detail charts, UV index, freezing level, and recent 14-day snowfall history
 
 ## Data Sources

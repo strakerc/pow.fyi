@@ -1117,23 +1117,14 @@ The previous stale-page reload guard only helped already-open tabs. Reopened PWA
 - `src/data/__tests__/retryFetch.test.ts` — added stale tag regression coverage for the in-memory cache
 - `src/__tests__/pwa.test.ts` — added startup stale-cache coverage and updated async PWA bootstrap assertions
 
-## Static HTML for AI Agents and Crawlers
+## Resort discovery without JavaScript
 
 ### What changed
-The build now writes readable HTML into `index.html` (every resort, by region) and emits one page per resort at `/resort/{slug}/index.html` with its facts and 7-day mid-mountain forecast. It also emits `resorts.json` and `sitemap.xml`. Added `robots.txt` and a "How to get data without a browser" section in `llms.txt`.
-
-The deploy workflow fetches the forecasts before building, and now also runs every 6 hours to refresh them. React replaces the static content when the app renders, and an inline script hides it before then, so the app looks the same in a browser.
+The production build now publishes a linked HTML directory, resort pages, JSON records and a sitemap from the resort catalog. Each resort links to live Open-Meteo data at all three elevations. The interactive app still calculates its own blended forecast.
 
 ### Why
-Every URL returned an empty `<div id="root">`, so agents and crawlers that don't run JavaScript saw only the page title (issue #96). Linking to Open-Meteo is not enough, because its robots.txt blocks Claude's fetch tool.
+Agents fetching HTML without running React previously received an empty shell. Static pages now expose resort information and direct weather requests without freezing forecast values at build time.
 
 ### Key files affected
-- `src/static/pages.ts` — renders the HTML, JSON and sitemap
-- `src/static/plugin.ts` — Vite plugin that emits them at build time
-- `src/static/forecasts.ts`, `scripts/fetch-forecasts.ts` — fetch forecasts through the app's own multi-model and snowfall code
-- `vite.config.ts` — registers the plugin and keeps resort pages out of the service worker precache
-- `.github/workflows/azure-static-web-apps-witty-pebble-0e18ab910.yml` — forecast step and 6-hour schedule
-
-### Follow-up notes
-- Only mid-mountain is fetched, to stay well inside Open-Meteo's free daily limit (384 requests per run).
-- Forecast numbers must stay out of `index.html`: it is precached, so changing it reloads open sessions.
+- `scripts/build-catalog.ts`, `package.json`, `index.html` — generate browseable content after the PWA build
+- `public/robots.txt`, `public/llms.txt`, `public/staticwebapp.config.json` — advertise the sitemap, explain data limits and exclude XML from SPA fallback
