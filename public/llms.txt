@@ -13,11 +13,10 @@ Pow.fyi uses a multi-step snowfall accuracy pipeline rather than showing raw API
 
 No JavaScript, account, or API key is needed.
 
-1. Find the resort's `slug` in [resorts.json](https://pow.fyi/resorts.json) (all resorts with coordinates and elevations) or in the list on the [home page](https://pow.fyi/).
-2. Fetch `https://pow.fyi/resort/{slug}`. The HTML has the resort's facts and ready-made links to its live forecast.
-3. Fetch one of those links. Daily (7 days) and hourly (3 days) forecasts for the base, mid, and top elevations are JSON from Open-Meteo.
+- [resorts.json](https://pow.fyi/resorts.json): every resort with its page URL, coordinates, elevations, and 7-day snowfall total. Use it to find a resort or compare snowfall.
+- `https://pow.fyi/resort/{slug}` (for example [Vail](https://pow.fyi/resort/vail-co)): daily forecast for the next 7 days, with snowfall, temperatures, precipitation, and wind gusts.
 
-The static HTML never contains forecast numbers. The linked JSON is the raw Open-Meteo forecast in metric units, so its snowfall can differ from what the Pow.fyi app displays: the app applies the accuracy pipeline above in the browser.
+These numbers are for mid-mountain, use the accuracy pipeline above without the NWS step, and refresh about every 6 hours. Each page says when its forecast was fetched.
 
 [sitemap.xml](https://pow.fyi/sitemap.xml) lists every page.
 

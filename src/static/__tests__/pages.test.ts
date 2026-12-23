@@ -10,10 +10,20 @@ import {
   renderResortPage,
   renderResortsJson,
   renderSitemap,
+  type StaticForecast,
 } from '../pages';
 
 const vail = getResortBySlug('vail-co')!;
 const shell = await readFile(new URL('../../../index.html', import.meta.url), 'utf-8');
+
+const day = { weather: 'Snow', precipitationMm: 8, highC: -0.2, lowC: -10, windGustsKmh: 40 };
+const forecast: StaticForecast = {
+  fetchedAt: '2026-12-24T06:17:00.000Z',
+  days: [
+    { ...day, date: '2026-12-24', snowfallCm: 10.16 },
+    { ...day, date: '2026-12-25', snowfallCm: 2.54 },
+  ],
+};
 
 describe('static pages', () => {
   it('lists and links every resort on the home page', () => {
@@ -23,28 +33,26 @@ describe('static pages', () => {
     }
   });
 
-  it('builds a forecast URL for the requested elevation', () => {
-    const url = new URL(forecastUrl(vail, 'top', 'daily'));
-    expect(url.origin + url.pathname).toBe('https://api.open-meteo.com/v1/forecast');
-    expect(url.searchParams.get('elevation')).toBe(String(vail.elevation.top));
-    expect(url.searchParams.get('daily')).toContain('snowfall_sum');
-    expect(url.searchParams.has('hourly')).toBe(false);
-    expect(new URL(forecastUrl(vail, 'top', 'hourly')).searchParams.has('daily')).toBe(false);
+  it('shows the forecast in both unit systems', () => {
+    const body = renderResortBody(vail, forecast);
+    expect(body).toContain('Total snowfall: 5.0 in (12.7 cm)');
+    expect(body).toContain('<td>2026-12-24</td><td>Snow</td><td>4.0 in (10.2 cm)</td><td>32°F (0°C)</td>');
+    expect(body).toContain(forecast.fetchedAt);
   });
 
-  it('links daily and hourly forecasts for all three elevations', () => {
+  it('says so when there is no forecast', () => {
+    expect(renderResortBody(vail)).toContain('not available');
+    expect(renderResortBody(vail)).not.toContain('<table>');
+  });
+
+  it('links the raw forecast for each elevation', () => {
     const doc = new DOMParser().parseFromString(renderResortBody(vail), 'text/html');
     const hrefs = [...doc.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     for (const band of ['base', 'mid', 'top'] as const) {
-      expect(hrefs).toContain(forecastUrl(vail, band, 'daily'));
-      expect(hrefs).toContain(forecastUrl(vail, band, 'hourly'));
+      expect(hrefs).toContain(forecastUrl(vail, band));
+      expect(new URL(forecastUrl(vail, band)).searchParams.get('elevation'))
+        .toBe(String(vail.elevation[band]));
     }
-  });
-
-  it('links the National Weather Service for US resorts only', () => {
-    const canadian = RESORTS.find((r) => r.country === 'CA')!;
-    expect(renderResortBody(vail)).toContain('api.weather.gov');
-    expect(renderResortBody(canadian)).not.toContain('api.weather.gov');
   });
 
   it('renders a resort page from the real app shell', () => {
@@ -66,9 +74,10 @@ describe('static pages', () => {
   });
 
   it('includes every resort in resorts.json and the sitemap', () => {
-    const json = JSON.parse(renderResortsJson(RESORTS)) as { resorts: Array<Resort & { url: string }> };
+    const json = JSON.parse(renderResortsJson(RESORTS, { 'vail-co': forecast })) as { resorts: Resort[] };
     expect(json.resorts).toHaveLength(RESORTS.length);
-    expect(json.resorts[0]).toMatchObject({ slug: 'vail-co', url: 'https://pow.fyi/resort/vail-co' });
+    expect(json.resorts[0]).toMatchObject({ slug: 'vail-co', url: 'https://pow.fyi/resort/vail-co', snowfall7DaysCm: 12.7 });
+    expect(json.resorts[1]).not.toHaveProperty('snowfall7DaysCm');
     expect(renderSitemap(RESORTS).match(/<loc>/g)).toHaveLength(RESORTS.length + 1);
   });
 });
