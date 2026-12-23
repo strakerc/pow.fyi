@@ -14,53 +14,15 @@ import { recalcHourly, recalcDailyFromHourly } from '@/utils/snowRecalc';
 import { averageHourlyArrays, averageDailyArrays } from '@/utils/modelAverage';
 import type { RawHourly, RawDaily } from '@/utils/modelAverage';
 import { fetchJSONWithRetry } from '@/data/retryFetch';
-
-const BASE = 'https://api.open-meteo.com/v1';
+import { OPEN_METEO_BASE as BASE, HOURLY_VARS, DAILY_VARS, qs } from '@/data/openmeteoUrl';
 
 /* ── helpers ────────────────────────────────────── */
-
-function qs(params: Record<string, string | number | boolean>): string {
-  return Object.entries(params)
-    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
-    .join('&');
-}
 
 async function fetchJSON<T>(url: string): Promise<T> {
   return fetchJSONWithRetry<T>(url, undefined, { label: 'Open-Meteo' });
 }
 
 /* ── Forecast ───────────────────────────────────── */
-
-const HOURLY_VARS = [
-  'temperature_2m',
-  'apparent_temperature',
-  'relative_humidity_2m',
-  'precipitation',
-  'rain',
-  'snowfall',
-  'precipitation_probability',
-  'weather_code',
-  'wind_speed_10m',
-  'wind_direction_10m',
-  'wind_gusts_10m',
-  'freezing_level_height',
-  'snow_depth',
-].join(',');
-
-const DAILY_VARS = [
-  'weather_code',
-  'temperature_2m_max',
-  'temperature_2m_min',
-  'apparent_temperature_max',
-  'apparent_temperature_min',
-  'uv_index_max',
-  'precipitation_sum',
-  'rain_sum',
-  'snowfall_sum',
-  'precipitation_probability_max',
-  'wind_speed_10m_max',
-  'wind_gusts_10m_max',
-].join(',');
 
 export interface OMForecastResponse {
   hourly: {

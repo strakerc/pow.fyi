@@ -2,15 +2,19 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import path from 'path';
+import { staticPages } from './src/static/plugin';
 
 export default defineConfig({
   plugins: [
     react(),
+    staticPages(),
     VitePWA({
       registerType: 'autoUpdate',
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
+      // Static resort pages are for clients without JS; don't precache 100+ of them
+      injectManifest: { globIgnores: ['resort/**'] },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Pow.fyi',

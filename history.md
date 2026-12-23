@@ -1116,3 +1116,22 @@ The previous stale-page reload guard only helped already-open tabs. Reopened PWA
 - `src/main.tsx` — delays initial render until startup cache cleanup completes
 - `src/data/__tests__/retryFetch.test.ts` — added stale tag regression coverage for the in-memory cache
 - `src/__tests__/pwa.test.ts` — added startup stale-cache coverage and updated async PWA bootstrap assertions
+
+## Static HTML for AI Agents and Crawlers
+
+### What changed
+The build now writes readable HTML into `index.html` (every resort, by region) and emits one page per resort at `/resort/{slug}/index.html` with the resort's facts and links to its live Open-Meteo forecast JSON. It also emits `resorts.json` and `sitemap.xml`. Added `robots.txt` and a "How to get data without a browser" section in `llms.txt`.
+
+React replaces the static content when the app renders, and an inline script hides it before then, so the app looks the same in a browser.
+
+### Why
+Every URL returned an empty `<div id="root">`, so agents and crawlers that don't run JavaScript saw only the page title (issue #96).
+
+### Key files affected
+- `src/static/pages.ts` — renders the HTML, JSON and sitemap
+- `src/static/plugin.ts` — Vite plugin that emits them at build time
+- `src/data/openmeteoUrl.ts` — Open-Meteo variables and query builder, moved out of `openmeteo.ts` so the build can share them
+- `vite.config.ts` — registers the plugin and keeps resort pages out of the service worker precache
+
+### Follow-up notes
+The linked forecasts are raw Open-Meteo output. Serving Pow.fyi's own adjusted snowfall numbers to agents would need server-side code or scheduled builds.

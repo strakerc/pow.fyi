@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <title>Pow.fyi — Ski Resort Snow Forecasts</title>
     <meta name="description" content="Free & open-source ski resort snow forecasts, historical snowfall, and weather visualizations." />
+    <!-- Hides the static fallback in #root from browsers that will run the app -->
+    <script>document.documentElement.classList.add('js')</script>
+    <style>.js .static-page { display: none }</style>
   </head>
   <body>
     <div id="root"></div>
